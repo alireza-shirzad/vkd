@@ -9,14 +9,10 @@
 //! - [`Wire`]: a canonical byte encoding for commitments and proofs.
 //!
 //! A directory implements both traits in its own crate; code that works with
-//! any directory depends on this crate alone. The `akd` feature adds
-//! [`akd::AkdDirectory`] for WhatsApp's AKD, which is a third-party crate
-//! and cannot implement the traits itself.
+//! any directory depends on this crate alone.
 
 #![deny(missing_docs)]
 
-#[cfg(feature = "akd")]
-pub mod akd;
 mod error;
 mod traits;
 pub mod wire;
