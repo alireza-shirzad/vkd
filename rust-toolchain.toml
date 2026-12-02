@@ -1,0 +1,4 @@
+[toolchain]
+# Same compiler as the aegon repository, which builds this crate too.
+channel = "1.92.0"
+components = ["rustfmt", "clippy"]
