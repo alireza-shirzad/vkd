@@ -126,6 +126,12 @@ pub trait VkdServer: Send + Sync + 'static {
     fn last_server_breakdown(&self) -> Vec<(String, u64)> {
         Vec::new()
     }
+
+    /// Resource statistics by name (e.g. bytes of history kept on disk),
+    /// for benchmarks. Meant to be read between measurements, not during.
+    async fn server_stats(&self) -> Vec<(String, u64)> {
+        Vec::new()
+    }
 }
 
 /// Fast-forward verification (optional; Aegon supports it, AKD and IronDict
