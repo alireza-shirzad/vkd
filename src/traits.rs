@@ -120,7 +120,7 @@ pub trait VkdServer: Send + Sync + 'static {
         None
     }
 
-    /// The most recent lookup or history call's server time by named part
+    /// The most recent lookup, history or fast-forward call's server time by named part
     /// (e.g. `label.open_ns`), if the implementation breaks it down. Exact
     /// only when calls are not concurrent.
     fn last_server_breakdown(&self) -> Vec<(String, u64)> {
