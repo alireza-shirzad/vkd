@@ -119,6 +119,13 @@ pub trait VkdServer: Send + Sync + 'static {
     fn last_server_ns(&self) -> Option<u64> {
         None
     }
+
+    /// The most recent lookup or history call's server time by named part
+    /// (e.g. `label.open_ns`), if the implementation breaks it down. Exact
+    /// only when calls are not concurrent.
+    fn last_server_breakdown(&self) -> Vec<(String, u64)> {
+        Vec::new()
+    }
 }
 
 /// Fast-forward verification (optional; Aegon supports it, AKD and IronDict
