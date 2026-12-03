@@ -91,8 +91,7 @@ pub trait VkdServer: Send + Sync + 'static {
 
     /// Applies `updates` (new labels or new values) as one epoch and returns
     /// the new commitment, whose epoch is the previous one plus one.
-    /// Callers should not publish an empty batch: not every directory
-    /// advances its epoch on one (AKD does not).
+    /// An empty batch is valid and still advances the epoch.
     async fn publish(
         &self,
         updates: Vec<(Label, Value)>,
