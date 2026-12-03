@@ -24,8 +24,8 @@ pub trait VkdScheme: Send + Sync + 'static {
     type PublicParams: Clone + Send + Sync;
     /// Proves the current value of one label.
     type LookupProof: Clone + Send + Sync + Wire;
-    /// Parameters of a history query (e.g. AKD's `HistoryParams`, or the
-    /// start epoch of an Aegon consistency proof).
+    /// Parameters of a history query (e.g. AKD's `HistoryParams`, or how
+    /// many recent value changes an Aegon history shows).
     type HistoryParams: Clone + Send + Sync + Wire;
     /// Proves something about one label across epochs.
     type HistoryProof: Clone + Send + Sync + Wire;
@@ -120,4 +120,34 @@ pub trait VkdServer: Send + Sync + 'static {
     fn last_server_ns(&self) -> Option<u64> {
         None
     }
+}
+
+/// Fast-forward verification (optional; Aegon supports it, AKD and IronDict
+/// do not): one proof that a commitment is reached from the directory's
+/// genesis through valid epochs only, so a client that was offline checks
+/// one proof instead of auditing every epoch.
+///
+/// The chain is the directory's own: a sharded deployment has one per
+/// shard, and a client checks only its own shard's.
+#[async_trait]
+pub trait FastForwardScheme: VkdScheme {
+    /// Proves a commitment follows from genesis.
+    type FastForwardProof: Clone + Send + Sync + Wire;
+
+    /// Checks that `c` is reached from genesis through valid epochs.
+    async fn fast_forward_verify(
+        pp: &Self::PublicParams,
+        c: &Self::Commitment,
+        proof: &Self::FastForwardProof,
+    ) -> Result<()>;
+}
+
+/// The server side of [`FastForwardScheme`].
+#[async_trait]
+pub trait FastForwardServer: VkdServer<Scheme: FastForwardScheme> {
+    /// Proves the commitment of `epoch` follows from genesis.
+    async fn fast_forward_prove(
+        &self,
+        epoch: u64,
+    ) -> Result<<Self::Scheme as FastForwardScheme>::FastForwardProof>;
 }
