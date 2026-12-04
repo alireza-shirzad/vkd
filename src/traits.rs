@@ -92,6 +92,10 @@ pub trait VkdServer: Send + Sync + 'static {
     /// Applies `updates` (new labels or new values) as one epoch and returns
     /// the new commitment, whose epoch is the previous one plus one.
     /// An empty batch is valid and still advances the epoch.
+    ///
+    /// Labels are immutable: once registered, a label stays in the
+    /// directory forever, bound to the same owner. There is no deletion or
+    /// renaming; an update to an existing label changes only its value.
     async fn publish(
         &self,
         updates: Vec<(Label, Value)>,
