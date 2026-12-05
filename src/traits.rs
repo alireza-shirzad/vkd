@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 
-use crate::{Result, Wire};
+use crate::{Result, VkdError, Wire};
 
 /// A dictionary label, as opaque bytes.
 pub type Label = Vec<u8>;
@@ -75,6 +75,28 @@ pub trait VkdScheme: Send + Sync + 'static {
         next: &Self::Commitment,
         proof: &Self::AuditProof,
     ) -> Result<()>;
+
+    /// Checks several independent transitions at once (a sharded auditor's
+    /// shards, for one global epoch): `Ok` iff [`VkdScheme::verify_audit`]
+    /// accepts each. On success every state has advanced; on failure the
+    /// states are unspecified. The default checks them one by one; a scheme
+    /// may instead check them together (IronDict batches its openings).
+    async fn verify_audits(
+        pp: &Self::PublicParams,
+        items: Vec<(
+            &mut Self::AuditorState,
+            &Self::Commitment,
+            &Self::Commitment,
+            &Self::AuditProof,
+        )>,
+    ) -> Result<()> {
+        for (i, (state, prev, next, proof)) in items.into_iter().enumerate() {
+            Self::verify_audit(pp, state, prev, next, proof)
+                .await
+                .map_err(|e| VkdError::verify(format!("transition {i}: {e}")))?;
+        }
+        Ok(())
+    }
 }
 
 /// The server side of a key directory.
